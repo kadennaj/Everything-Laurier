@@ -93,6 +93,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId || !supabase) return;
+    const client = supabase;
+    let recorded = false;
+    let pending = false;
+
+    async function record() {
+      if (recorded || pending) return;
+      pending = true;
+      try {
+        const { data } = await client.rpc('record_app_session');
+        recorded = data === true;
+      } catch {
+        // Connectivity failures must leave sign-in and browsing available.
+      } finally {
+        pending = false;
+      }
+    }
+
+    void record();
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') void record(); });
+    return () => subscription.remove();
+  }, [userId]);
+
   async function perform(action: () => Promise<void>) {
     if (inFlight.current) throw new Error('Please wait for the current account action to finish.');
     inFlight.current = true;

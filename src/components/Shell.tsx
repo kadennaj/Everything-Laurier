@@ -69,14 +69,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <T muted style={{ fontSize: 13, padding: 12 }}>Waterloo campus</T>
     </View>}
     <KeyboardAvoidingView style={{ flex: 1, minWidth: 0 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top}>
-      <View style={[styles.topbar, { paddingHorizontal: horizontalPadding }]}>
+      <View style={[styles.topbar, !regular && styles.compactTopbar, { paddingHorizontal: horizontalPadding }]}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', minWidth: 0, gap: 8 }}>
           {!primary && <IconButton name="chevron-left" label="Back" onPress={goBack} />}
-          {!regular && primary ? <Pressable accessibilityRole="button" accessibilityLabel="Everything Laurier home" onPress={() => router.navigate('/')} style={({ pressed }) => [styles.mobileBrand, pressed && styles.pressed]}><BrandLogo size={30} decorative /><T style={{ fontWeight: '600', fontSize: 17, lineHeight: 23, flexShrink: 1 }}>Everything Laurier</T></Pressable> : <T style={{ fontWeight: '500', fontSize: 17, lineHeight: 24, flexShrink: 1 }}>{title}</T>}
+          {!regular ? <Pressable accessibilityRole="button" accessibilityLabel="Everything Laurier home" onPress={() => router.navigate('/')} style={({ pressed }) => [styles.mobileBrand, pressed && styles.pressed]}><BrandLogo size={30} decorative /><T style={{ fontWeight: '600', fontSize: 17, lineHeight: 23, flexShrink: 1 }}>{primary ? 'Everything Laurier' : title}</T></Pressable> : <T style={{ fontWeight: '500', fontSize: 17, lineHeight: 24, flexShrink: 1 }}>{title}</T>}
         </View>
         {pathname !== '/search' && (regular ? <Search value={query} onChange={setQuery} onSubmit={goSearch} placeholder="Search campus" style={{ width: width >= 1280 ? 300 : 240, backgroundColor: c.background }} /> : <IconButton name="search" label="Search campus" onPress={() => router.push('/search')} />)}
       </View>
-      {pathname === '/map' ? <View style={{ flex: 1, minHeight: 0 }}>{children}</View> : <ScrollView key={pathname} pinchGestureEnabled={false} minimumZoomScale={1} maximumZoomScale={1} bouncesZoom={false} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: horizontalPadding, paddingTop: regular ? 32 : 24, paddingBottom: 40, alignItems: 'center' }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
+      {pathname === '/map' ? <View style={{ flex: 1, minHeight: 0, backgroundColor: c.background }}>{children}</View> : <ScrollView key={pathname} pinchGestureEnabled={false} minimumZoomScale={1} maximumZoomScale={1} bouncesZoom={false} style={{ flex: 1, backgroundColor: c.background }} contentContainerStyle={{ paddingHorizontal: horizontalPadding, paddingTop: regular ? 32 : 24, paddingBottom: 40, alignItems: 'center' }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
         <Animated.View onLayout={event => setContentWidth(event.nativeEvent.layout.width)} style={{ width: '100%', maxWidth: 1120, gap: regular ? 32 : 28, opacity: contentOpacity }}><ContentWidthContext.Provider value={contentWidth}>{children}</ContentWidthContext.Provider></Animated.View>
       </ScrollView>}
       {!regular && <View accessibilityRole="tablist" accessibilityLabel="Main navigation" style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 8) }]}>
@@ -95,15 +95,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, flexDirection: 'row', backgroundColor: c.background, ...(Platform.OS === 'web' ? { height: '100%' } : {}) },
+  root: { flex: 1, flexDirection: 'row', backgroundColor: c.surface, ...(Platform.OS === 'web' ? { height: '100%' } : {}) },
   pressed: { opacity: 0.7 },
-  sidebar: { width: 244, paddingHorizontal: 14, paddingTop: 18, paddingBottom: 16, backgroundColor: c.surface, borderRightWidth: 1, borderRightColor: c.border },
+  sidebar: { width: 244, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16, backgroundColor: c.surface, borderRightWidth: 1, borderRightColor: c.border },
   brand: { flexDirection: 'row', alignItems: 'center', minHeight: 80, paddingHorizontal: 9, gap: 10, marginBottom: 24 },
   sideLink: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 13 },
   selected: { backgroundColor: c.lavender },
   sideText: { flex: 1, color: c.muted, fontWeight: '500', fontSize: 16, lineHeight: 23 },
   groupLabel: { color: c.muted, fontSize: 12, lineHeight: 18, fontWeight: '600', letterSpacing: 0.8, paddingHorizontal: 14, marginTop: 26, marginBottom: 8 },
   topbar: { minHeight: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingVertical: 6, backgroundColor: c.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  compactTopbar: { minHeight: 48, paddingVertical: 0 },
   mobileBrand: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
   bottomNav: { backgroundColor: c.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border, paddingTop: 6 },
   bottomItem: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 5, paddingVertical: 3 },

@@ -63,8 +63,8 @@ export function Search({ value, onChange, placeholder, onSubmit, style, autoFocu
     {value.length > 0 && <Pressable onPress={() => onChange('')} accessibilityLabel="Clear search" accessibilityRole="button" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={16} /></Pressable>}
   </View>;
 }
-export function Empty({ title, description, icon = 'search', action }: { title: string; description: string; icon?: IconName; action?: React.ReactNode }) {
-  return <View style={s.empty}><View style={s.emptyIcon}><Icon name={icon} size={24} color={c.purple} /></View><T accessibilityRole="header" style={{ fontWeight: '600', fontSize: 21, lineHeight: 28, textAlign: 'center', letterSpacing: -0.7 }}>{title}</T><T muted style={{ textAlign: 'center', lineHeight: 24, maxWidth: 350 }}>{description}</T>{action ? <View style={{ marginTop: 8 }}>{action}</View> : null}</View>;
+export function Empty({ title, description, icon = 'search', action }: { title: string; description?: string; icon?: IconName; action?: React.ReactNode }) {
+  return <View style={s.empty}><View style={s.emptyIcon}><Icon name={icon} size={24} color={c.purple} /></View><T accessibilityRole="header" style={{ fontWeight: '600', fontSize: 21, lineHeight: 28, textAlign: 'center', letterSpacing: -0.7 }}>{title}</T>{!!description && <T muted style={{ textAlign: 'center', lineHeight: 24, maxWidth: 350 }}>{description}</T>}{action ? <View style={{ marginTop: 8 }}>{action}</View> : null}</View>;
 }
 export function SaveButton({ id, title, style }: { id: string; title: string; style?: StyleProp<ViewStyle> }) {
   const { saved, toggleSave } = useLocal(); const active = saved.includes(id);

@@ -348,7 +348,7 @@ export default function App() {
     if(location.protocol!=='about:') history.replaceState(null, "", p.size ? `#${p}` : location.pathname);
     const message={type:'map-view',params:p.toString()};
     if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(message));
-    else if(window.parent!==window)window.parent.postMessage(message,location.origin);
+    else if(window.parent!==window)window.parent.postMessage(message,new URL(document.baseURI).origin);
   }, [building, floor, selectedRoom, selectedPlace, connectedView]);
   useEffect(() => {
     const changed = () => {
@@ -635,7 +635,7 @@ export default function App() {
   async function share() {
     try {
       if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:'share',params:window.__EL_VIEW__??''}));return;}
-      const url=new URL('/map',location.origin);url.search=window.__EL_VIEW__??'';
+      const url=new URL('/map',document.baseURI);url.search=window.__EL_VIEW__??'';
       await navigator.clipboard.writeText(url.href);
       setToast("Map link copied");
     } catch {

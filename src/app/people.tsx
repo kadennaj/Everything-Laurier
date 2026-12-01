@@ -1,72 +1,78 @@
 import { gridItemStyle } from '../lib/layout';
 import { useContentLayout } from '../lib/use-content-layout';
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { Button, Card, Empty, Icon, PageHeading, Search, T, s } from '../components/ui';
-import { useAuth } from '../lib/auth';
-import { DirectoryProfile, findStudentProfiles } from '../lib/student-profiles';
+import { AccountGate } from '../components/AccountGate';
+import { Button, Card, Empty, Icon, NavigationRow, PageHeading, Search, T, s } from '../components/ui';
+import { ProgramProfile, StudentProgram, findStudentProfiles, listStudentPrograms } from '../lib/student-profiles';
 import { colors as c } from '../lib/theme';
 
 export default function People() {
-  const { session, ready } = useAuth();
-  const userId = session?.user.id;
-  const { width, fontScale } = useContentLayout();
+  return <AccountGate title="Sign in to see student profiles" icon="users"><Directory /></AccountGate>;
+}
+
+function Directory() {
+  const [programs, setPrograms] = useState<StudentProgram[]>([]);
+  const [selected, setSelected] = useState<StudentProgram | null>(null);
   const [search, setSearch] = useState('');
-  const currentSearch = useRef('');
-  const [results, setResults] = useState<DirectoryProfile[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [error, setError] = useState('');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    if (!userId) return;
     let active = true;
-    const timer = setTimeout(() => {
-      void findStudentProfiles(search).then(rows => {
-        if (!active) return;
-        setResults(rows);
-        setHasMore(rows.length === 24);
-        setError('');
-      }).catch(problem => {
-        if (active) setError(problem instanceof Error ? problem.message : 'Please try again.');
-      }).finally(() => { if (active) setLoading(false); });
-    }, search ? 250 : 0);
-    return () => { active = false; clearTimeout(timer); };
-  }, [search, userId, retry]);
+    void listStudentPrograms().then(rows => {
+      if (!active) return;
+      setPrograms(rows);
+      setStatus('ready');
+    }).catch(() => { if (active) setStatus('error'); });
+    return () => { active = false; };
+  }, [retry]);
 
-  async function loadMore() {
-    if (loadingMore || !hasMore) return;
-    const requestedSearch = search;
-    setLoadingMore(true);
-    try {
-      const next = await findStudentProfiles(requestedSearch, Math.floor(results.length / 24));
-      if (requestedSearch !== currentSearch.current) return;
-      setResults(current => [...current, ...next]);
-      setHasMore(next.length === 24);
-      setError('');
-    } catch (problem) { setError(problem instanceof Error ? problem.message : 'Please try again.'); }
-    finally { setLoadingMore(false); }
-  }
+  if (selected) return <>
+    <Button secondary label="All programs" icon="arrow-left" onPress={() => setSelected(null)} />
+    <PageHeading title={selected.label} />
+    <ProgramProfiles key={selected.program_key} program={selected} />
+  </>;
 
-  if (!ready) return <ActivityIndicator color={c.purple} />;
-  if (!session) return <><PageHeading title="People" />
-    <Empty title="Sign in to meet students" description="Student profiles are available to people who have verified their email."
-      icon="users" action={<Button label="Sign in with email" icon="mail" onPress={() => router.push('/login')} />} /></>;
+  const matching = programs.filter(program => program.label.toLowerCase().includes(search.trim().toLowerCase()));
+  return <>
+    <PageHeading title="People" subtitle="Browse by program"
+      action={<Button secondary label="Your profile" icon="user" onPress={() => router.push('/profile')} />} />
+    <Search value={search} onChange={setSearch} placeholder="Find a program" />
+    {status === 'loading' && <ActivityIndicator accessibilityLabel="Loading programs" color={c.purple} />}
+    {status === 'error' && <Empty title="Programs could not load" icon="alert-circle"
+      action={<Button secondary label="Try again" onPress={() => { setStatus('loading'); setRetry(value => value + 1); }} />} />}
+    {status === 'ready' && (matching.length ? <Card>
+      {matching.map((program, index) => <NavigationRow key={program.program_key} title={program.label}
+        description={program.count === 1 ? '1 student' : `${program.count} students`}
+        icon="folder" onPress={() => setSelected(program)} last={index === matching.length - 1} />)}
+    </Card> : <Empty title={search ? 'No matching programs' : 'No profiles yet'} icon="users" />)}
+  </>;
+}
+
+function ProgramProfiles({ program }: { program: StudentProgram }) {
+  const { width, fontScale } = useContentLayout();
+  const [results, setResults] = useState<ProgramProfile[]>([]);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void findStudentProfiles(program, page).then(rows => {
+      if (!active) return;
+      setResults(current => page === 0 ? rows : [...current, ...rows]);
+      setHasMore(rows.length === 24);
+    }).catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [program, page, retry]);
 
   return <>
-    <PageHeading title="People"
-      action={<Button secondary label="Your profile" icon="user" onPress={() => router.push('/profile')} />} />
-    <Card style={{ padding: 22, gap: 12 }}>
-      <View style={[s.row, { gap: 12 }]}><Icon name="search" color={c.purple} /><T style={{ fontWeight: '600', fontSize: 16 }}>Who’s in your program?</T></View>
-
-      <Search value={search} onChange={value => { currentSearch.current = value; setSearch(value); setLoading(true); setResults([]); setHasMore(false); }} placeholder="Search by program…" />
-    </Card>
-    {loading ? <View style={{ padding: 32, alignItems: 'center', gap: 12 }}><ActivityIndicator color={c.purple} /><T muted>Finding students…</T></View> : <>
-      {!!error && <Card style={{ padding: 20, gap: 12 }}><T accessibilityRole="alert" style={{ color: '#8E3434' }}>{error}</T><Button secondary label="Try again" onPress={() => { setLoading(true); setRetry(value => value + 1); }} /></Card>}
-      {!error && results.length === 0 && <Empty title="No profiles yet" description={search ? 'Try another program name, or check back as more students join.' : 'Be among the first students to share a profile.'} icon="users" />}
+    {!loading && !error && results.length === 0 && <Empty title="No profiles in this program" icon="users" />}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18 }}>{results.map(person => <Card key={person.id} style={gridItemStyle(width, fontScale)}>
         <View style={{ height: 48, backgroundColor: c.background }} />
         <View style={{ padding: 22, gap: 13 }}>
@@ -84,7 +90,9 @@ export default function People() {
           </Pressable>
         </View>
       </Card>)}</View>
-      {hasMore && <View style={{ alignItems: 'center' }}><Button secondary label={loadingMore ? 'Loading…' : 'Show more students'} disabled={loadingMore} onPress={() => { void loadMore(); }} /></View>}
-    </>}
+    {loading && <ActivityIndicator accessibilityLabel="Loading profiles" color={c.purple} />}
+    {error && <Empty title="Profiles could not load" icon="alert-circle"
+      action={<Button secondary label="Try again" onPress={() => { setError(false); setLoading(true); setRetry(value => value + 1); }} />} />}
+    {!loading && !error && hasMore && <Button secondary label="Show more students" onPress={() => { setLoading(true); setPage(value => value + 1); }} />}
   </>;
 }

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, View } from 'react-native';
 import { Badge, Button, Card, Empty, Eyebrow, T, body, s } from '../../components/ui';
+import { AccountGate } from '../../components/AccountGate';
 import { ReportContent } from '../../components/ReportContent';
 import { changeProfileBlock } from '../../lib/moderation';
 import { useAuth } from '../../lib/auth';
@@ -29,9 +30,7 @@ export default function StudentPage() {
     return () => { active = false; };
   }, [id, userId]);
 
-  if (!ready) return <ActivityIndicator color={c.purple} />;
-  if (!session) return <Empty title="Sign in to view student profiles." description="You need a verified email to contact students."
-    icon="lock" action={<Button label="Sign in" onPress={() => router.push('/login')} />} />;
+  if (!ready || !session) return <AccountGate title="Sign in to view student profiles" icon="lock">{null}</AccountGate>;
   if (loading) return <ActivityIndicator color={c.purple} />;
   if (error) return <Empty title="Profile unavailable." description={error} action={<Button secondary label="Back to People" onPress={() => router.replace('/people')} />} />;
   if (!student) return <Empty title="Profile not found." description="This student may have made their profile private."

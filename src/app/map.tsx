@@ -1,6 +1,14 @@
 import React from 'react';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
+import { AccountGate } from '../components/AccountGate';
 import { IntegratedCampusMap } from '../components/IntegratedCampusMap';
+import { useAuth } from '../lib/auth';
+
 export default function MapPage() {
- return <View style={{flex:1,minHeight:0,overflow:'hidden'}}><IntegratedCampusMap /></View>;
+  const { session } = useAuth();
+  if (session) return <IntegratedCampusMap />;
+
+  return <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
+    <AccountGate title="Sign in to use campus maps" icon="map">{null}</AccountGate>
+  </ScrollView>;
 }

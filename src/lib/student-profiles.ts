@@ -40,15 +40,24 @@ export async function saveMyProfile(user: User, answers: ProfileAnswers): Promis
 
 export type DirectoryProfile = Pick<StudentProfile, 'id' | 'display_name' | 'program' | 'year_label' | 'bio' | 'contact_email'>;
 
-export async function findStudentProfiles(programQuery: string, page = 0): Promise<DirectoryProfile[]> {
+export type ProgramProfile = Omit<DirectoryProfile, 'contact_email'>;
+
+export type StudentProgram = { program_key: string; label: string; count: number };
+
+export async function listStudentPrograms(): Promise<StudentProgram[]> {
   if (!supabase) throw new Error('Profiles are unavailable right now.');
-  let query = supabase.from('student_profiles').select(DIRECTORY_COLUMNS).eq('is_discoverable', true)
-    .order('display_name', { ascending: true }).range(page * 24, page * 24 + 23);
-  const term = programQuery.trim().slice(0, 120);
-  if (term) query = query.ilike('program', `%${term.replace(/[\\%_]/g, '\\$&')}%`);
-  const { data, error } = await query;
+  const { data, error } = await supabase.rpc('student_programs', {}, { get: true });
+  if (error) throw new Error('Programs could not be loaded.');
+  return (data ?? []) as StudentProgram[];
+}
+
+export async function findStudentProfiles(program: StudentProgram, page = 0): Promise<ProgramProfile[]> {
+  if (!supabase) throw new Error('Profiles are unavailable right now.');
+  const { data, error } = await supabase.rpc('students_in_program', {
+    p_program: program.program_key, p_page: page,
+  }, { get: true });
   if (error) throw new Error('Student profiles could not be loaded. Please try again.');
-  return (data ?? []) as DirectoryProfile[];
+  return (data ?? []) as ProgramProfile[];
 }
 
 export async function getDiscoverableProfile(id: string): Promise<DirectoryProfile | null> {

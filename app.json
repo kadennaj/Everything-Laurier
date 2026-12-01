@@ -2,9 +2,9 @@
   "expo": {
     "name": "Everything Laurier",
     "slug": "everythinglaurier",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
-    "icon": "./assets/laurier-app-icon.png",
+    "icon": "./assets/laurier-store-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
@@ -125,7 +125,7 @@
       "buildNumber": "3"
     },
     "android": {
-      "icon": "./assets/laurier-app-icon.png",
+      "icon": "./assets/laurier-store-icon.png",
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",

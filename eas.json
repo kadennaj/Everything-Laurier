@@ -41,6 +41,7 @@
       "ios": {
         "appleId": "everythinglaurier@gmail.com",
         "ascAppId": "6830356811",
+        "metadataPath": "./release/store.config.js",
         "appleTeamId": "JRCUQ9JQW6"
       }
     }

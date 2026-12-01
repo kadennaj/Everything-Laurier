@@ -12,6 +12,7 @@ import { clubs } from '../data/content';
 import mapEntries from '../data/map-search.json';
 import { findMapPlaces, mapDestination } from '../lib/map-search';
 import { CalendarStatus } from '../components/CalendarStatus';
+import { useAuth } from '../lib/auth';
 import { useOfficialEvents } from '../lib/official-events';
 
 export default function SearchPage() {
@@ -19,12 +20,13 @@ export default function SearchPage() {
   return <SearchResults key={q ?? ''} initialQuery={q ?? ''} />;
 }
 function SearchResults({ initialQuery }: { initialQuery: string }) {
+  const { session } = useAuth();
   const { nightlifeAgeConfirmed } = useLocal();
   const { events, loading, error, now } = useOfficialEvents();
   const [query, setQuery] = useState(initialQuery), [scope, setScope] = useState('All'), [limit, setLimit] = useState(8);
   const { width, fontScale } = useContentLayout();
   const normalized = query.trim().toLowerCase();
-  const places = findMapPlaces(query, mapEntries);
+  const places = session ? findMapPlaces(query, mapEntries) : [];
   const foundClubs = normalized ? clubs.filter(club => `${club.name} ${club.theme}`.toLowerCase().includes(normalized)) : [];
   const foundEvents = normalized ? events.filter(event => Date.parse(event.endsAt) >= now && `${event.title} ${event.place} ${event.category} ${event.host}`.toLowerCase().includes(normalized)) : [];
   const foundNights = normalized && nightlifeAgeConfirmed ? allNights.filter(night => `${night.title} ${night.genre} ${venues.find(venue => venue.id === night.venueId)?.name}`.toLowerCase().includes(normalized)) : [];
