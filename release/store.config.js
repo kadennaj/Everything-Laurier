@@ -6,6 +6,8 @@ module.exports = {
     version: listing.version,
     info: {
       [listing.locale]: {
+        title: listing.name,
+        privacyPolicyUrl: listing.privacyPolicyUrl,
         description: listing.description,
         keywords: listing.keywords.split(','),
         releaseNotes: listing.whatsNew,

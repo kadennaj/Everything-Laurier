@@ -42,6 +42,15 @@ export type DirectoryProfile = Pick<StudentProfile, 'id' | 'display_name' | 'pro
 
 export type ProgramProfile = Omit<DirectoryProfile, 'contact_email'>;
 
+export type AcademicProgram = { label: string; aliases: string[] };
+
+export async function listLaurierPrograms(): Promise<AcademicProgram[]> {
+  if (!supabase) throw new Error('Programs are unavailable.');
+  const { data, error } = await supabase.rpc('laurier_program_catalog', {}, { get: true });
+  if (error) throw new Error('Programs could not be loaded.');
+  return (data ?? []) as AcademicProgram[];
+}
+
 export type StudentProgram = { program_key: string; label: string; count: number };
 
 export async function listStudentPrograms(): Promise<StudentProgram[]> {

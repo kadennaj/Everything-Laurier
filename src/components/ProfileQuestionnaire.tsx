@@ -1,3 +1,4 @@
+import { ProgramPicker } from './ProgramPicker';
 import { AccountConsent } from './AccountConsent';
 import { Redirect, router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -62,8 +63,7 @@ export function ProfileQuestionnaire({ editing = false }: { editing?: boolean })
     <Card style={styles.card}>
       <Field label="Your name" helper="What should students call you?" value={answers.displayName} maxLength={80}
         onChange={displayName => setAnswers(value => ({ ...value, displayName }))} placeholder="Your name" />
-      <Field label="Program" helper="Students will search by program. Use its usual name, such as Computer Science or BBA." value={answers.program} maxLength={120}
-        onChange={program => setAnswers(value => ({ ...value, program }))} placeholder="Your program" />
+      <ProgramPicker value={answers.program} onChange={program => setAnswers(value => ({ ...value, program }))} />
       <View style={{ gap: 10 }}>
         <T style={styles.label}>Year of study <T muted>(optional)</T></T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

@@ -1,8 +1,8 @@
 Enter the exact review email on Sign in to reveal the review-password field. Use the password supplied only in Apple's private Review Information, complete the security check, and sign in. Ordinary users use requested email codes. This account has no operator privileges.
 
-Guest browsing is available from the welcome screen. Account features require a 16+ declaration and consent; nightlife requires 19+. Profiles are private by default. Shared student profiles and tutor applications require manual operator approval. Venue posts publish automatically after source/link checks; reporting, hiding and operator removal are available.
+Guests can browse campus information, clubs and events from the welcome screen. Use the review account to open Campus Map, People or venue wait estimates. The People directory groups profiles by program. The profile editor has a searchable list of Laurier programs. Account features require a 16+ declaration and consent; nightlife requires 19+. Profiles are private by default. Shared student profiles and tutor applications require manual operator approval. Venue posts publish automatically after source/link checks; reporting, hiding and operator removal are available.
 
-Location is optional. GPS cannot reliably identify an indoor room or floor. Users choose a confirmed starting point. Floor-change estimates require calibration and are approximate. Push alerts are optional and follow periodic imports plus approval.
+Location is optional. GPS cannot reliably identify an indoor room or floor. Users choose a confirmed starting point. Floor-change estimates require calibration and are approximate. Push alerts are optional and follow periodic venue imports. Session counting is optional and off by default. The setting is in Profile → Your data & choices.
 
 Tutoring is an external peer service with no payment in this app. Transcript images are private to the applicant and designated operator. Account export and permanent deletion are in Profile. Community rules, reporting, blocking and local venue/post hiding are available in the relevant sections.
 

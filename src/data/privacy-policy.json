@@ -20,7 +20,7 @@
     {
       "title": "Signed-in session counts",
       "paragraphs": [
-        "The updated app records a visit when you sign in or open the app with an active session after confirming your age and accepting the account terms. Supabase stores your account ID, an internal session ID and the time that session was first counted. During the 90-day retention window, reopening the app or refreshing a sign-in token for the same session does not add another count. Guest visits are excluded.",
+        "If you allow optional session counting, the app records a visit when you sign in or open the app with an active session. Counting is off by default. We store your choice with your account, and you can turn it off in Profile → Your data & choices to stop future counting. Your choice does not change access to app features. Supabase stores your account ID, an internal session ID and the time that session was first counted. During the 90-day retention window, reopening the app or refreshing a sign-in token for the same session does not add another count. Guest visits are excluded.",
         "The operator uses daily totals to understand how often the app is used. The counter does not collect your location, device ID, pages visited or actions in the app, and is not used for advertising or tracking across other apps or sites. A daily job removes session records older than 90 days. Account deletion removes your linked session records. Your data export includes the recorded times and excludes internal session IDs."
       ]
     },
